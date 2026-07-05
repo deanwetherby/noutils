@@ -1,0 +1,7 @@
+- id: noutils
+  name: noutils
+  description: Ban Python filenames containing broad keywords like util/helper (configurable)
+  entry: noutils
+  language: python
+  types: [python]
+  pass_filenames: true

@@ -21,6 +21,5 @@ def test_cli_module_invocation_with_ban_override() -> None:
     )
 
     assert result.returncode == 1
-    assert "active banned keywords: common" in result.stdout
-    assert "common.py" in result.stdout
+    assert "common.py: filename contains banned keyword 'common'" in result.stdout
     assert "image_helper.py" not in result.stdout

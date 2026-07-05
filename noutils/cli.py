@@ -88,19 +88,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not violations:
         return 0
 
-    print(
-        "noutils blocked commit: rename broad utility-style files to specific module names "
-        f"(active banned keywords: {', '.join(sorted(selected_keywords))})."
-    )
-    if exception_paths:
-        print(f"temporary exceptions active: {len(exception_paths)}")
     for violation in violations:
-        print(
-            f"- {violation.path}: {violation.reason}. "
-            "Rename to a domain-specific module name (for example image_processing.py, "
-            "billing_rates.py, torch_inference.py). If this is intentional for now, add it to "
-            "the hook exception list (--exception)."
-        )
+        print(f"{violation.path}: {violation.reason}")
 
     return 1
 

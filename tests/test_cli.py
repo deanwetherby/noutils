@@ -18,8 +18,7 @@ def test_cli_default_bans_util(capsys) -> None:
 
     captured = capsys.readouterr()
     assert code == 1
-    assert "active banned keywords: util" in captured.out
-    assert "utils.py" in captured.out
+    assert "utils.py: filename contains banned keyword 'util'" in captured.out
     assert "image_helpers.py" not in captured.out
 
 
@@ -28,9 +27,8 @@ def test_cli_ban_replaces_defaults(capsys) -> None:
 
     captured = capsys.readouterr()
     assert code == 1
-    assert "active banned keywords: common" in captured.out
+    assert "common.py: filename contains banned keyword 'common'" in captured.out
     assert "image_helpers.py" not in captured.out
-    assert "common.py" in captured.out
 
 
 def test_cli_ban_can_include_defaults_explicitly(capsys) -> None:
@@ -38,9 +36,8 @@ def test_cli_ban_can_include_defaults_explicitly(capsys) -> None:
 
     captured = capsys.readouterr()
     assert code == 1
-    assert "active banned keywords: common, helper, util" in captured.out
-    assert "common.py" in captured.out
-    assert "image_helpers.py" in captured.out
+    assert "common.py: filename contains banned keyword 'common'" in captured.out
+    assert "image_helpers.py: filename contains banned keyword 'helper'" in captured.out
 
 
 def test_cli_parses_comma_separated_keyword_values(capsys) -> None:
@@ -48,8 +45,7 @@ def test_cli_parses_comma_separated_keyword_values(capsys) -> None:
 
     captured = capsys.readouterr()
     assert code == 1
-    assert "active banned keywords: alpha, beta" in captured.out
-    assert "x_alpha.py" in captured.out
+    assert "x_alpha.py: filename contains banned keyword 'alpha'" in captured.out
     assert "gamma.py" not in captured.out
 
 
@@ -83,9 +79,8 @@ def test_cli_exception_exempts_specific_file(capsys) -> None:
 
     captured = capsys.readouterr()
     assert code == 1
-    assert "temporary exceptions active: 1" in captured.out
-    assert "api/image_utils.py" in captured.out
-    assert "- legacy/image_utils.py:" not in captured.out
+    assert "api/image_utils.py: filename contains banned keyword 'util'" in captured.out
+    assert "legacy/image_utils.py" not in captured.out
 
 
 def test_cli_exception_can_use_basename(capsys) -> None:
@@ -93,8 +88,10 @@ def test_cli_exception_can_use_basename(capsys) -> None:
 
     captured = capsys.readouterr()
     assert code == 1
-    assert "image_utils.py" in captured.out
-    assert "- utils.py:" not in captured.out
+    assert "image_utils.py: filename contains banned keyword 'util'" in captured.out
+    # Ensure utils.py is not reported as a violation (should be exempted)
+    lines = captured.out.strip().split('\n')
+    assert not any(line.startswith("utils.py:") for line in lines)
 
 
 def test_cli_exception_supports_comma_separated_values(capsys) -> None:
@@ -110,10 +107,9 @@ def test_cli_exception_supports_comma_separated_values(capsys) -> None:
 
     captured = capsys.readouterr()
     assert code == 1
-    assert "temporary exceptions active: 2" in captured.out
-    assert "- api/image_utils.py:" in captured.out
-    assert "- legacy/image_utils.py:" not in captured.out
-    assert "- helpers.py:" not in captured.out
+    assert "api/image_utils.py: filename contains banned keyword 'util'" in captured.out
+    assert "legacy/image_utils.py" not in captured.out
+    assert "helpers.py" not in captured.out
 
 
 def test_cli_extensions_can_target_non_python_files(capsys) -> None:
@@ -121,6 +117,6 @@ def test_cli_extensions_can_target_non_python_files(capsys) -> None:
 
     captured = capsys.readouterr()
     assert code == 1
-    assert "utils.ts" in captured.out
+    assert "utils.ts: filename contains banned keyword 'util'" in captured.out
     assert "helpers.py" not in captured.out
     assert "image_ops.ts" not in captured.out
